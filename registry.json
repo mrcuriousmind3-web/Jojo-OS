@@ -1,0 +1,85 @@
+{
+  "apps": [
+    {
+      "id": "community-snake",
+      "title": "Stand Snake",
+      "icon": "🐍",
+      "author": "mrcuriousmind3-web",
+      "version": "1.0.0",
+      "description": "Classic arcade snake with Stand-speed levels.",
+      "width": 400,
+      "height": 450,
+      "html": "<div style='display:flex;flex-direction:column;align-items:center;padding:12px;gap:8px;height:100%;background:#090912;'><div style='display:flex;justify-content:space-between;width:320px;font-size:13px;'><span>Score: <b id='sn-score'>0</b></span><span>Arrow Keys / WASD</span></div><canvas id='sn-cv' width='320' height='320' style='border:1px solid var(--accent);border-radius:8px;background:#020617;'></canvas><button id='sn-rst' class='tool-btn'>Restart</button></div>",
+      "js": "const cv=root.querySelector('#sn-cv'),ctx=cv.getContext('2d'),sc=root.querySelector('#sn-score');let s,d,f,score,loop;function init(){s=[{x:8,y:8}];d={x:1,y:0};f={x:12,y:10};score=0;sc.textContent=0;if(loop)clearInterval(loop);loop=setInterval(tick,110);}function tick(){const h={x:(s[0].x+d.x+16)%16,y:(s[0].y+d.y+16)%16};if(s.some(p=>p.x===h.x&&p.y===h.y)){init();return;}s.unshift(h);if(h.x===f.x&&h.y===f.y){score+=10;sc.textContent=score;f={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)};}else s.pop();ctx.fillStyle='#020617';ctx.fillRect(0,0,320,320);ctx.fillStyle='#f59e0b';ctx.fillRect(f.x*20+2,f.y*20+2,16,16);ctx.fillStyle='#a855f7';s.forEach(p=>ctx.fillRect(p.x*20+1,p.y*20+1,18,18));}window.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')if(d.y!==1)d={x:0,y:-1};if(e.key==='ArrowDown'||e.key==='s')if(d.y!==-1)d={x:0,y:1};if(e.key==='ArrowLeft'||e.key==='a')if(d.x!==1)d={x:-1,y:0};if(e.key==='ArrowRight'||e.key==='d')if(d.x!==-1)d={x:1,y:0};});root.querySelector('#sn-rst').onclick=init;init();"
+    },
+    {
+      "id": "community-synth",
+      "title": "Retro Synth",
+      "icon": "🎹",
+      "author": "mrcuriousmind3-web",
+      "version": "1.0.0",
+      "description": "Playable WebAudio synthesizer keyboard.",
+      "width": 520,
+      "height": 280,
+      "html": "<div style='padding:16px;display:flex;flex-direction:column;gap:12px;height:100%;'><div style='font-size:13px;color:var(--muted);'>Click keys to play synth notes (Web Audio API)</div><div id='keys' style='display:flex;gap:6px;flex:1;'></div></div>",
+      "js": "const ac=new (window.AudioContext||window.webkitAudioContext)();const notes=[['C4',261.6],['D4',293.7],['E4',329.6],['F4',349.2],['G4',392.0],['A4',440.0],['B4',493.9],['C5',523.3]];const box=root.querySelector('#keys');notes.forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='flex:1;border-radius:8px;border:1px solid var(--glass-border);background:rgba(255,255,255,0.08);color:var(--text);font-weight:700;cursor:pointer;';b.onmousedown=()=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(0.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.35);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.36);};box.appendChild(b);});"
+    },
+    {
+      "id": "community-matrix",
+      "title": "Matrix Rain",
+      "icon": "🟩",
+      "author": "mrcuriousmind3-web",
+      "version": "1.0.0",
+      "description": "Hypnotic digital rain screensaver window.",
+      "width": 480,
+      "height": 340,
+      "html": "<canvas id='mx' width='480' height='300' style='width:100%;height:100%;display:block;background:#000;'></canvas>",
+      "js": "const c=root.querySelector('#mx'),x=c.getContext('2d'),cols=Math.floor(c.width/14),drops=Array(cols).fill(1);setInterval(()=>{x.fillStyle='rgba(0,0,0,0.08)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#22c55e';x.font='14px monospace';drops.forEach((y,i)=>{const ch=String.fromCharCode(0x30A0+Math.random()*96);x.fillText(ch,i*14,y*14);if(y*14>c.height&&Math.random()>0.975)drops[i]=0;drops[i]++;});},50);"
+    }
+  ],
+  "themes": [
+    {
+      "id": "the-world",
+      "name": "DIO: The World",
+      "author": "mrcuriousmind3-web",
+      "vars": {
+        "--bg-desktop": "radial-gradient(circle at 25% 20%, #713f12 0%, #1c1917 55%, #09090b 100%)",
+        "--accent": "#eab308",
+        "--accent-2": "#ef4444",
+        "--glass": "rgba(24, 20, 10, 0.84)",
+        "--glass-border": "rgba(234, 179, 8, 0.45)",
+        "--text": "#fef9c3",
+        "--muted": "#d6d3d1"
+      }
+    },
+    {
+      "id": "killer-queen",
+      "name": "Killer Queen",
+      "author": "mrcuriousmind3-web",
+      "vars": {
+        "--bg-desktop": "radial-gradient(circle at 30% 25%, #831843 0%, #2e1065 55%, #090514 100%)",
+        "--accent": "#ec4899",
+        "--accent-2": "#facc15",
+        "--glass": "rgba(32, 12, 34, 0.82)",
+        "--glass-border": "rgba(236, 72, 153, 0.42)",
+        "--text": "#fdf2f8",
+        "--muted": "#e2b6d5"
+      }
+    },
+    {
+      "id": "crimson-king",
+      "name": "King Crimson",
+      "author": "mrcuriousmind3-web",
+      "version": "1.0.0",
+      "vars": {
+        "--bg-desktop": "radial-gradient(circle at 20% 20%, #7f1d1d 0%, #2b0909 50%, #090303 100%)",
+        "--accent": "#ef4444",
+        "--accent-2": "#f97316",
+        "--glass": "rgba(28, 8, 8, 0.84)",
+        "--glass-border": "rgba(239, 68, 68, 0.4)",
+        "--text": "#fee2e2",
+        "--muted": "#fca5a5"
+      }
+    }
+  ]
+}
