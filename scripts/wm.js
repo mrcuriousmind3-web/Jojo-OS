@@ -17,7 +17,14 @@
   const appsRegistry = [];
 
   function registerApp(app) {
-    appsRegistry.push(app);
+    const idx = appsRegistry.findIndex((a) => a.id === app.id);
+    if (idx !== -1) appsRegistry[idx] = app;
+    else appsRegistry.push(app);
+  }
+
+  function unregisterApp(appId) {
+    const idx = appsRegistry.findIndex((a) => a.id === appId);
+    if (idx !== -1) appsRegistry.splice(idx, 1);
   }
 
   function renderAppLaunchers(filter = '') {
@@ -71,6 +78,13 @@
     winObj.el.remove();
     winObj.taskBtn.remove();
     windows.delete(winId);
+  }
+
+  function listWindows() {
+    return Array.from(windows.values()).map((w) => ({
+      id: w.id,
+      title: w.el.querySelector('.title-text').textContent
+    }));
   }
 
   function openApp(appId, launchArgs = {}) {
@@ -292,7 +306,7 @@
     const steps = [
       [25, 'Mounting Virtual Filesystem...'],
       [55, 'Awakening Stand Window Manager...'],
-      [85, 'Loading Built-in Applications...'],
+      [85, 'Connecting DuckyPad & App Store...'],
       [100, 'Ready!']
     ];
     let idx = 0;
@@ -308,14 +322,24 @@
       bar.style.width = `${steps[idx][0]}%`;
       status.textContent = steps[idx][1];
       idx += 1;
-    }, 260);
+    }, 240);
   }
 
   window.JojoOS = {
     registerApp,
+    unregisterApp,
+    refreshLaunchers: () => renderAppLaunchers(''),
     openApp,
+    focusWindow,
+    closeWindow,
+    listWindows,
     setTheme: (themeKey, label) => {
-      document.documentElement.setAttribute('data-theme', themeKey);
+      localStorage.removeItem('jojo_os_custom_theme');
+      const root = document.documentElement;
+      ['--bg-desktop', '--accent', '--accent-2', '--glass', '--glass-border', '--text', '--muted'].forEach((v) =>
+        root.style.removeProperty(v)
+      );
+      root.setAttribute('data-theme', themeKey);
       localStorage.setItem('jojo_os_theme', themeKey);
       document.getElementById('tray-theme').textContent = label || themeKey;
     }
