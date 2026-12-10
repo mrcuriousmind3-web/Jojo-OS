@@ -3,29 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jojo-OS</title>
+  <title>Jojo-OS Linux</title>
   <link rel="stylesheet" href="styles/os.css" />
 </head>
 <body>
-  <!-- Boot Screen -->
-  <div id="boot-screen" class="boot-screen">
-    <div class="boot-logo">
-      <div class="boot-emblem">★</div>
-      <h1>JOJO<span>-OS</span></h1>
-      <p class="boot-sub">STAND KERNEL v2.0 • WEB DESKTOP</p>
-      <div class="boot-bar"><div class="boot-progress" id="boot-progress"></div></div>
-      <p class="boot-status" id="boot-status">Initializing Virtual Filesystem...</p>
-    </div>
-  </div>
+  <!-- Systemd Kernel Boot Screen -->
+  <div id="boot-screen" class="boot-screen"></div>
 
-  <!-- Lock Screen -->
+  <!-- GDM Lock Screen -->
   <div id="lock-screen" class="lock-screen hidden">
     <div class="lock-card">
       <div class="lock-time" id="lock-time">12:00</div>
       <div class="lock-date" id="lock-date">Monday, January 1</div>
-      <div class="lock-avatar">★</div>
-      <div class="lock-user">mrcuriousmind3</div>
-      <button id="unlock-btn" class="btn-primary">Enter Desktop</button>
+      <div class="lock-avatar">U</div>
+      <div class="lock-user">user@jojo-linux</div>
+      <button id="unlock-btn" class="btn-primary">Sign In</button>
     </div>
   </div>
 
@@ -33,52 +25,54 @@
   <div id="desktop" class="desktop hidden">
     <div id="crt-overlay" class="crt-overlay hidden"></div>
 
+    <!-- Top Linux Panel -->
+    <header class="top-panel">
+      <div class="top-left">
+        <button id="start-btn" class="panel-btn">Activities</button>
+        <div class="ws-strip" id="ws-strip" title="Workspaces (1-4)">
+          <button class="ws-btn active" data-ws="1">1</button>
+          <button class="ws-btn" data-ws="2">2</button>
+          <button class="ws-btn" data-ws="3">3</button>
+          <button class="ws-btn" data-ws="4">4</button>
+        </div>
+      </div>
+      <div id="taskbar-clock" class="top-clock">Mon 12:00</div>
+      <div class="top-right">
+        <span id="tray-gamepad" class="tray-pill" title="DuckyPad / Gamepad Status">No Pad</span>
+        <span id="tray-theme" class="tray-pill" title="Active Theme">star-platinum</span>
+        <button id="lock-btn" class="panel-btn">Lock</button>
+        <button id="reboot-btn" class="panel-btn">Reboot</button>
+      </div>
+    </header>
+
     <!-- Desktop Icons -->
     <div id="desktop-icons" class="desktop-icons"></div>
 
     <!-- Window Layer -->
-    <div id="window-layer" class="window-layer"></div>
+    <div id="window-layer" class="window-layer">
+      <div id="snap-preview" class="snap-preview hidden"></div>
+    </div>
 
     <!-- Context Menu -->
     <div id="context-menu" class="context-menu hidden">
-      <button data-action="new-file">New Text File</button>
+      <button data-action="new-file">New Document</button>
       <button data-action="new-folder">New Folder</button>
       <hr />
-      <button data-action="open-terminal">Open StandShell</button>
-      <button data-action="open-settings">System Settings</button>
-      <button data-action="open-about">About Jojo-OS</button>
+      <button data-action="open-terminal">Open Terminal</button>
+      <button data-action="open-settings">Settings</button>
+      <button data-action="open-about">About System</button>
     </div>
 
-    <!-- Start Menu -->
+    <!-- Activities / App Launcher -->
     <div id="start-menu" class="start-menu hidden">
-      <div class="start-header">
-        <div class="start-user-badge">★</div>
-        <div>
-          <div class="start-username">mrcuriousmind3</div>
-          <div class="start-subtitle">Jojo-OS • GitHub Pages</div>
-        </div>
-      </div>
-      <input type="text" id="start-search" class="start-search" placeholder="Search apps..." autocomplete="off" />
+      <input type="text" id="start-search" class="start-search" placeholder="Type to search applications..." autocomplete="off" />
       <div id="start-apps" class="start-apps"></div>
-      <div class="start-footer">
-        <button id="lock-btn" class="start-footer-btn">Lock</button>
-        <button id="reboot-btn" class="start-footer-btn">Reboot</button>
-      </div>
     </div>
 
-    <!-- Taskbar -->
-    <footer id="taskbar" class="taskbar">
-      <button id="start-btn" class="start-btn" title="Start Menu">
-        <span class="start-star">★</span>
-        <span>Jojo</span>
-      </button>
-      <div id="taskbar-windows" class="taskbar-windows"></div>
-      <div class="taskbar-tray">
-        <span id="tray-gamepad" class="tray-pill" title="DuckyPad / Gamepad Status">🎮 No Pad</span>
-        <span id="tray-theme" class="tray-pill" title="Active Theme">Star Platinum</span>
-        <div id="taskbar-clock" class="taskbar-clock">12:00 PM</div>
-      </div>
-    </footer>
+    <!-- Bottom Linux Dock -->
+    <div class="dock-wrap">
+      <nav id="dock" class="dock"></nav>
+    </div>
   </div>
 
   <script src="scripts/vfs.js"></script>
