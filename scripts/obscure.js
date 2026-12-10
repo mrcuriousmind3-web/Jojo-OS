@@ -1,13 +1,12 @@
 /**
  * Jojo-OS Real-OS Utilities & Entertaining Obscure Features
  * - Task Manager / System Monitor
- * - DuckyPad & Gamepad Hub (ViGEm + WebSocket Bridge + Live Visualizer)
+ * - DuckyPad Hub (PIN + WebSocket Pair, ViGEm Gamepad API, & Built-in Virtual Touchpad)
  * - "To Be Continued ==>" Freeze-Frame Meme Overlay
  * - Wandering Desktop Pet (Iggy)
  * - Floating Menacing (ゴゴゴゴ) Mode
  */
 (function () {
-  // 1. "To Be Continued ==>" Overlay
   function triggerToBeContinued() {
     const existing = document.getElementById('tbc-overlay');
     if (existing) existing.remove();
@@ -28,7 +27,6 @@
     document.body.appendChild(ov);
   }
 
-  // 2. Desktop Pet (Iggy)
   let petEl = null;
   let petTimer = null;
   const PET_QUOTES = [
@@ -48,13 +46,13 @@
     }
     petEl = document.createElement('div');
     petEl.style.cssText =
-      'position:fixed;bottom:48px;left:120px;z-index:4900;font-size:32px;cursor:pointer;transition:left 1.8s linear;user-select:none;';
+      'position:fixed;bottom:68px;left:120px;z-index:4900;font-size:30px;cursor:pointer;transition:left 1.8s linear;user-select:none;';
     petEl.textContent = '🐶';
     petEl.title = 'Iggy (Click me!)';
     petEl.onclick = () => {
       const bubble = document.createElement('div');
       bubble.style.cssText =
-        'position:absolute;bottom:40px;left:-20px;white-space:nowrap;background:var(--glass);border:1px solid var(--accent);color:var(--text);padding:4px 8px;border-radius:8px;font-size:11px;';
+        'position:absolute;bottom:38px;left:-20px;white-space:nowrap;background:var(--glass);border:1px solid var(--accent);color:var(--text);padding:4px 8px;border-radius:8px;font-size:11px;';
       bubble.textContent = PET_QUOTES[Math.floor(Math.random() * PET_QUOTES.length)];
       petEl.appendChild(bubble);
       setTimeout(() => bubble.remove(), 2200);
@@ -68,7 +66,6 @@
     return true;
   }
 
-  // 3. Menacing (ゴゴゴゴ) Floating Mode
   let menacingTimer = null;
   function toggleMenacing() {
     if (menacingTimer) {
@@ -92,7 +89,7 @@
     toggleMenacing
   };
 
-  // App: Task Manager & Obscure Lab
+  // Task Manager
   window.JojoOS.registerApp({
     id: 'sysmon',
     title: 'Task Manager',
@@ -117,9 +114,9 @@
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="tool-btn" id="sm-pet">🐶 Toggle Desktop Pet (Iggy)</button>
-            <button class="tool-btn" id="sm-menace">ゴ Toggle Menacing Mode</button>
-            <button class="tool-btn" id="sm-tbc" style="border-color:#f59e0b;color:#fcd34d;">◀═ To Be Continued</button>
+            <button class="tool-btn" id="sm-pet">Toggle Desktop Pet (Iggy)</button>
+            <button class="tool-btn" id="sm-menace">Toggle Menacing Mode</button>
+            <button class="tool-btn" id="sm-tbc" style="border-color:#f59e0b;color:#fcd34d;">To Be Continued</button>
           </div>
           <div style="flex:1;overflow:auto;background:rgba(0,0,0,0.22);border-radius:10px;padding:10px;">
             <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Running Processes</div>
@@ -147,7 +144,7 @@
           .map(
             (w) => `
             <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,0.05);font-size:12px;">
-              <span>${w.title} (${w.id})</span>
+              <span>${w.title} (${w.id}) [WS ${w.workspace}]</span>
               <div style="display:flex;gap:6px;">
                 <button class="tool-btn sm-focus" data-id="${w.id}">Focus</button>
                 <button class="tool-btn sm-kill" data-id="${w.id}" style="color:#fca5a5;">End Task</button>
@@ -163,54 +160,74 @@
     }
   });
 
-  // App: DuckyPad Hub
+  // DuckyPad Hub (PIN + WebSocket + Virtual Touchpad + Gamepad API)
   window.JojoOS.registerApp({
     id: 'duckypad',
     title: 'DuckyPad Hub',
     icon: '🦆',
-    width: 520,
-    height: 430,
+    width: 580,
+    height: 490,
     mount(container) {
       container.innerHTML = `
         <div class="app-pad" style="display:flex;flex-direction:column;gap:12px;height:100%;">
-          <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.05);">
-            <div id="dp-status" style="font-weight:700;">Checking controller...</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-              DuckyPad's ViGEm virtual Xbox/DS4 gamepad is automatically detected by your browser. You can also connect a direct WebSocket bridge below.
+          <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.05);">
+            <div id="dp-status" style="font-weight:700;font-size:13px;">Checking controller...</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+              1) <b>ViGEm Auto-Detect</b>: Pair your phone to DuckyPad on PC and press any button.<br/>
+              2) <b>Direct PIN Pair</b>: Enter your DuckyPad WebSocket URL + 6-digit PIN below.<br/>
+              3) <b>Built-in Virtual Pad</b>: Click/touch the buttons below to control games directly!
             </div>
           </div>
-          <div style="display:flex;gap:8px;">
-            <input id="dp-ws" class="start-search" style="margin:0;flex:1;" placeholder="ws://localhost:8080 (optional WebSocket bridge)" value="ws://localhost:8080" />
-            <button class="tool-btn" id="dp-conn">Connect</button>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="dp-ws" class="start-search" style="margin:0;flex:1;" placeholder="ws://localhost:5000/ws" value="ws://localhost:5000/ws" />
+            <input id="dp-pin" class="start-search" style="margin:0;width:110px;text-align:center;" placeholder="6-digit PIN" maxlength="6" />
+            <button class="tool-btn" id="dp-conn" style="background:var(--accent);">Pair</button>
             <button class="tool-btn" id="dp-disc">Disconnect</button>
           </div>
+          <div style="font-size:11px;color:var(--muted);">Virtual DuckyPad / Live Button Monitor (Hold or click to test):</div>
           <div id="dp-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;"></div>
         </div>
       `;
 
       container.querySelector('#dp-conn').onclick = () => {
-        window.JojoInput.connectWebSocket(container.querySelector('#dp-ws').value.trim());
+        const url = container.querySelector('#dp-ws').value.trim();
+        const pin = container.querySelector('#dp-pin').value.trim();
+        window.JojoInput.connectDuckyPad(url, pin);
       };
       container.querySelector('#dp-disc').onclick = () => {
         window.JojoInput.disconnectWebSocket();
       };
 
       const grid = container.querySelector('#dp-grid');
+      for (let i = 0; i < 16; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'tool-btn dp-vbtn';
+        btn.dataset.idx = String(i);
+        btn.textContent = window.JojoInput.labelForButton(i);
+        btn.style.fontSize = '11px';
+        const down = () => window.JojoInput.setVirtualButton(i, true);
+        const up = () => window.JojoInput.setVirtualButton(i, false);
+        btn.onmousedown = down;
+        btn.onmouseup = up;
+        btn.onmouseleave = up;
+        btn.ontouchstart = (e) => { e.preventDefault(); down(); };
+        btn.ontouchend = up;
+        grid.appendChild(btn);
+      }
+
       const timer = setInterval(() => {
         if (!document.body.contains(container)) {
           clearInterval(timer);
           return;
         }
         const st = window.JojoInput.readState();
-        container.querySelector('#dp-status').textContent = st.connected ? `🟢 Connected: ${st.name}` : '⚪ No Controller Detected (Press a button on DuckyPad)';
-        let html = '';
-        for (let i = 0; i < 16; i++) {
-          const active = Boolean(st.buttons[i]);
-          html += `<div style="padding:8px;border-radius:8px;text-align:center;font-size:11px;background:${
-            active ? 'var(--accent)' : 'rgba(255,255,255,0.06)'
-          };border:1px solid rgba(255,255,255,0.1);">${window.JojoInput.labelForButton(i)}</div>`;
-        }
-        grid.innerHTML = html;
+        container.querySelector('#dp-status').textContent = st.connected
+          ? `Connected: ${st.name}`
+          : `No Controller (${st.wsStatusText})`;
+        grid.querySelectorAll('.dp-vbtn').forEach((btn) => {
+          const active = Boolean(st.buttons[Number(btn.dataset.idx)]);
+          btn.style.background = active ? 'var(--accent)' : 'rgba(255,255,255,0.07)';
+        });
       }, 60);
     }
   });
