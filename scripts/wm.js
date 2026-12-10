@@ -4,7 +4,7 @@
  * - Workspaces (1-4)
  * - Edge Window Snapping (Left / Right / Maximize)
  * - Bottom Dock + Top Panel + Activities Launcher
- * - Systemd-style kernel boot log
+ * - Systemd-style kernel boot log + Real Linux VM auto-launch
  */
 (function () {
   const windowLayer = document.getElementById('window-layer');
@@ -18,6 +18,7 @@
   const contextMenu = document.getElementById('context-menu');
 
   const SVG_ICONS = {
+    linuxvm: `<svg viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><rect x="2" y="3" width="20" height="15" rx="2" fill="#090d16"/><path d="M8 21h8M12 18v3M7 9l3 2.5L7 14M12 14h4"/></svg>`,
     terminal: `<svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3" fill="#0f172a"/><path d="M6 9l4 3-4 3M12 15h5"/></svg>`,
     files: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V6z" fill="#0c4a6e"/></svg>`,
     notepad: `<svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" fill="#1e1b4b"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`,
@@ -236,7 +237,6 @@
       };
     });
 
-    // Resizing
     let resizeState = null;
     resizeHandle.addEventListener('mousedown', (e) => {
       e.stopPropagation();
@@ -316,7 +316,6 @@
     return winId;
   }
 
-  // Activities Launcher & Context Menu
   startBtn.onclick = (e) => {
     e.stopPropagation();
     startMenu.classList.toggle('hidden');
@@ -367,7 +366,6 @@
     }
   };
 
-  // Clocks & Lock / Systemd Boot
   function updateClocks() {
     const now = new Date();
     const day = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
@@ -405,8 +403,8 @@
     const lines = [
       '[    0.000000] Linux version 6.8.0-jojo-web (Stand-WebKernel x86_64)',
       '[  <span class="boot-ok">OK</span>  ] Mounted Virtual FHS Root Filesystem (/bin, /etc, /home, /proc).',
+      '[  <span class="boot-ok">OK</span>  ] Loaded v86 WebAssembly x86 Hypervisor.',
       '[  <span class="boot-ok">OK</span>  ] Started DuckyPad &amp; Gamepad Input Daemon.',
-      '[  <span class="boot-ok">OK</span>  ] Started GNOME-Style Compositor &amp; Workspace Manager.',
       '[  <span class="boot-ok">OK</span>  ] Reached target Graphical Interface.'
     ];
     let idx = 0;
@@ -417,15 +415,15 @@
           bootEl.classList.add('hidden');
           document.getElementById('desktop').classList.remove('hidden');
           renderAppLaunchers();
-          openApp('terminal');
-        }, 220);
+          openApp('linuxvm');
+        }, 200);
         return;
       }
       const div = document.createElement('div');
       div.innerHTML = lines[idx];
       bootEl.appendChild(div);
       idx += 1;
-    }, 150);
+    }, 140);
   }
 
   window.JojoOS = {
