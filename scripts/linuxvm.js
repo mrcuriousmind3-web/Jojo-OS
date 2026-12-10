@@ -4,13 +4,6 @@
  */
 (function () {
   const DISTROS = {
-    br56: {
-      name: 'Linux 5.6 (Buildroot bzImage • 5.2 MB)',
-      type: 'bzimage',
-      url: 'https://cdn.jsdelivr.net/gh/alizafarbati/WebLinux@main/images/buildroot-bzimage.bin',
-      cmdline: 'tsc=reliable mitigations=off random.trust_cpu=on',
-      mem: 128
-    },
     linux4: {
       name: 'Linux 4.x (Buildroot ISO • 7.7 MB)',
       type: 'cdrom',
@@ -22,6 +15,13 @@
       type: 'cdrom',
       url: 'https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso',
       mem: 64
+    },
+    br56: {
+      name: 'Linux 5.6 (Buildroot bzImage • 5.2 MB)',
+      type: 'bzimage',
+      url: 'https://cdn.jsdelivr.net/gh/alizafarbati/WebLinux@main/images/buildroot-bzimage.bin',
+      cmdline: 'console=tty0 tsc=reliable mitigations=off random.trust_cpu=on',
+      mem: 128
     }
   };
 
@@ -33,7 +33,7 @@
     height: 520,
     mount(container) {
       let emulator = null;
-      let currentKey = 'br56';
+      let currentKey = 'linux4';
 
       container.innerHTML = `
         <div style="display:flex;flex-direction:column;height:100%;background:#05070b;">
@@ -102,7 +102,6 @@
       container.querySelector('#vm-boot').onclick = () => startVM(distroSel.value);
       container.querySelector('#vm-ctrlc').onclick = () => {
         if (emulator && emulator.keyboard_send_scancodes) {
-          // Ctrl down (0x1D), C down (0x2E), C up (0xAE), Ctrl up (0x9D)
           emulator.keyboard_send_scancodes([0x1d, 0x2e, 0xae, 0x9d]);
         }
         screenEl.focus();
@@ -116,7 +115,6 @@
 
       screenEl.onclick = () => screenEl.focus();
 
-      // Cleanup if window is closed
       const obs = new MutationObserver(() => {
         if (!document.body.contains(screenEl)) {
           stopEmulator();
