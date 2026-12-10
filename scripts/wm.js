@@ -1,9 +1,15 @@
 /**
- * Jojo-OS Window Manager, Desktop, Start Menu & Boot Sequence
+ * Jojo-OS Linux Window Manager
+ * - Crisp SVG vector icons (with emoji fallback for custom store apps)
+ * - Workspaces (1-4)
+ * - Edge Window Snapping (Left / Right / Maximize)
+ * - Bottom Dock + Top Panel + Activities Launcher
+ * - Systemd-style kernel boot log
  */
 (function () {
   const windowLayer = document.getElementById('window-layer');
-  const taskbarWindows = document.getElementById('taskbar-windows');
+  const snapPreview = document.getElementById('snap-preview');
+  const dockEl = document.getElementById('dock');
   const startMenu = document.getElementById('start-menu');
   const startBtn = document.getElementById('start-btn');
   const startAppsEl = document.getElementById('start-apps');
@@ -11,8 +17,28 @@
   const desktopIconsEl = document.getElementById('desktop-icons');
   const contextMenu = document.getElementById('context-menu');
 
+  const SVG_ICONS = {
+    terminal: `<svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3" fill="#0f172a"/><path d="M6 9l4 3-4 3M12 15h5"/></svg>`,
+    files: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V6z" fill="#0c4a6e"/></svg>`,
+    notepad: `<svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" fill="#1e1b4b"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`,
+    appstore: `<svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M6 7h12l1 13H5L6 7z" fill="#451a03"/><path d="M9 7V5a3 3 0 016 0v2"/></svg>`,
+    sysmon: `<svg viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2" fill="#1e1b4b"/><path d="M5 13h3l2-5 3 8 2-4h4"/></svg>`,
+    settings: `<svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>`,
+    minicraft: `<svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z" fill="#14532d"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>`,
+    jojofighter: `<svg viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9" fill="#4c1d95"/></svg>`,
+    duckypad: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="5" fill="#1e293b"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1" fill="#fbbf24"/><circle cx="17" cy="13" r="1" fill="#fbbf24"/></svg>`,
+    calc: `<svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" fill="#1e293b"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>`,
+    paint: `<svg viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><circle cx="12" cy="12" r="9" fill="#3b0764"/><circle cx="9" cy="10" r="1.5" fill="#facc15"/><circle cx="14" cy="9" r="1.5" fill="#38bdf8"/><circle cx="15" cy="14" r="1.5" fill="#4ade80"/></svg>`,
+    about: `<svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><circle cx="12" cy="12" r="9" fill="#1e1b4b"/><path d="M12 16v-4M12 8h.01"/></svg>`
+  };
+
+  function iconMarkup(app) {
+    return SVG_ICONS[app.id] || `<span style="font-size:20px;">${app.icon || '📦'}</span>`;
+  }
+
   let zCounter = 20;
   let winCounter = 0;
+  let currentWorkspace = 1;
   const windows = new Map();
   const appsRegistry = [];
 
@@ -27,6 +53,43 @@
     if (idx !== -1) appsRegistry.splice(idx, 1);
   }
 
+  function renderDock() {
+    dockEl.innerHTML = '';
+    const openByApp = new Map();
+    windows.forEach((w) => {
+      if (!openByApp.has(w.appId)) openByApp.set(w.appId, []);
+      openByApp.get(w.appId).push(w);
+    });
+
+    appsRegistry.forEach((app) => {
+      const btn = document.createElement('button');
+      btn.className = 'dock-item';
+      const list = openByApp.get(app.id) || [];
+      if (list.length) btn.classList.add('running');
+      if (list.some((w) => w.el.classList.contains('focused') && w.workspace === currentWorkspace)) {
+        btn.classList.add('active');
+      }
+      btn.title = app.title;
+      btn.innerHTML = iconMarkup(app);
+      btn.onclick = () => {
+        if (list.length) {
+          const target = list[list.length - 1];
+          if (target.workspace !== currentWorkspace) switchWorkspace(target.workspace);
+          if (target.minimized || !target.el.classList.contains('focused')) {
+            focusWindow(target.id);
+          } else {
+            target.minimized = true;
+            target.el.classList.add('hidden');
+            renderDock();
+          }
+        } else {
+          openApp(app.id);
+        }
+      };
+      dockEl.appendChild(btn);
+    });
+  }
+
   function renderAppLaunchers(filter = '') {
     const q = filter.trim().toLowerCase();
     startAppsEl.innerHTML = '';
@@ -35,7 +98,7 @@
       .forEach((app) => {
         const btn = document.createElement('div');
         btn.className = 'start-app-item';
-        btn.innerHTML = `<div class="glyph">${app.icon}</div><div class="name">${app.title}</div>`;
+        btn.innerHTML = `<div class="glyph">${iconMarkup(app)}</div><div class="name">${app.title}</div>`;
         btn.onclick = () => {
           startMenu.classList.add('hidden');
           openApp(app.id);
@@ -48,7 +111,7 @@
       appsRegistry.forEach((app) => {
         const icon = document.createElement('div');
         icon.className = 'desktop-icon';
-        icon.innerHTML = `<div class="icon-glyph">${app.icon}</div><div class="icon-label">${app.title}</div>`;
+        icon.innerHTML = `<div class="icon-glyph">${iconMarkup(app)}</div><div class="icon-label">${app.title}</div>`;
         icon.ondblclick = () => openApp(app.id);
         icon.onclick = (e) => {
           if (e.detail === 2) openApp(app.id);
@@ -56,34 +119,51 @@
         desktopIconsEl.appendChild(icon);
       });
     }
+    renderDock();
   }
+
+  function switchWorkspace(ws) {
+    currentWorkspace = ws;
+    document.querySelectorAll('.ws-btn').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.ws) === ws);
+    });
+    windows.forEach((w) => {
+      const show = w.workspace === ws && !w.minimized;
+      w.el.classList.toggle('hidden', !show);
+    });
+    renderDock();
+  }
+
+  document.getElementById('ws-strip').onclick = (e) => {
+    const btn = e.target.closest('.ws-btn');
+    if (btn) switchWorkspace(Number(btn.dataset.ws));
+  };
 
   function focusWindow(winId) {
     const winObj = windows.get(winId);
     if (!winObj) return;
+    if (winObj.workspace !== currentWorkspace) switchWorkspace(winObj.workspace);
     zCounter += 1;
     winObj.el.style.zIndex = zCounter;
     winObj.el.classList.remove('hidden');
     winObj.minimized = false;
-
-    windows.forEach((w, id) => {
-      w.el.classList.toggle('focused', id === winId);
-      w.taskBtn.classList.toggle('active', id === winId);
-    });
+    windows.forEach((w, id) => w.el.classList.toggle('focused', id === winId));
+    renderDock();
   }
 
   function closeWindow(winId) {
     const winObj = windows.get(winId);
     if (!winObj) return;
     winObj.el.remove();
-    winObj.taskBtn.remove();
     windows.delete(winId);
+    renderDock();
   }
 
   function listWindows() {
     return Array.from(windows.values()).map((w) => ({
       id: w.id,
-      title: w.el.querySelector('.title-text').textContent
+      title: w.el.querySelector('.title-text').textContent,
+      workspace: w.workspace
     }));
   }
 
@@ -93,20 +173,20 @@
 
     winCounter += 1;
     const winId = `win-${winCounter}`;
-    const offset = (winCounter % 6) * 26;
-    const width = Math.min(app.width || 620, window.innerWidth - 40);
-    const height = Math.min(app.height || 440, window.innerHeight - 80);
+    const offset = (winCounter % 6) * 24;
+    const width = Math.min(app.width || 640, window.innerWidth - 40);
+    const height = Math.min(app.height || 440, window.innerHeight - 110);
 
     const el = document.createElement('div');
     el.className = 'os-window';
     el.style.width = `${width}px`;
     el.style.height = `${height}px`;
-    el.style.left = `${Math.max(20, 80 + offset)}px`;
-    el.style.top = `${Math.max(16, 40 + offset)}px`;
+    el.style.left = `${Math.max(20, 90 + offset)}px`;
+    el.style.top = `${Math.max(12, 24 + offset)}px`;
 
     el.innerHTML = `
       <div class="window-titlebar">
-        <div class="window-title"><span>${app.icon}</span><span class="title-text">${app.title}</span></div>
+        <div class="window-title">${iconMarkup(app)}<span class="title-text">${app.title}</span></div>
         <div class="window-controls">
           <button class="win-btn min" title="Minimize">─</button>
           <button class="win-btn max" title="Maximize">□</button>
@@ -121,23 +201,7 @@
     const titlebar = el.querySelector('.window-titlebar');
     const resizeHandle = el.querySelector('.window-resize');
 
-    const taskBtn = document.createElement('button');
-    taskBtn.className = 'taskbar-item';
-    taskBtn.innerHTML = `<span>${app.icon}</span><span>${app.title}</span>`;
-    taskBtn.onclick = () => {
-      const w = windows.get(winId);
-      if (!w) return;
-      if (w.minimized || !w.el.classList.contains('focused')) {
-        focusWindow(winId);
-      } else {
-        w.minimized = true;
-        w.el.classList.add('hidden');
-        w.taskBtn.classList.remove('active');
-      }
-    };
-    taskbarWindows.appendChild(taskBtn);
-
-    const winObj = { id: winId, el, body, taskBtn, minimized: false };
+    const winObj = { id: winId, appId, el, body, workspace: currentWorkspace, minimized: false };
     windows.set(winId, winObj);
     windowLayer.appendChild(el);
 
@@ -147,7 +211,7 @@
       e.stopPropagation();
       winObj.minimized = true;
       el.classList.add('hidden');
-      taskBtn.classList.remove('active');
+      renderDock();
     };
     el.querySelector('.max').onclick = (e) => {
       e.stopPropagation();
@@ -158,10 +222,12 @@
       closeWindow(winId);
     };
 
-    // Dragging
+    // Dragging + Edge Snapping
     let dragState = null;
+    let snapMode = null;
     titlebar.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.win-btn') || el.classList.contains('maximized')) return;
+      if (e.target.closest('.win-btn')) return;
+      if (el.classList.contains('maximized')) el.classList.remove('maximized');
       dragState = {
         startX: e.clientX,
         startY: e.clientY,
@@ -187,6 +253,23 @@
       if (dragState) {
         el.style.left = `${dragState.origLeft + (e.clientX - dragState.startX)}px`;
         el.style.top = `${Math.max(0, dragState.origTop + (e.clientY - dragState.startY))}px`;
+
+        if (e.clientX < 18) {
+          snapMode = 'left';
+          snapPreview.style.cssText = 'top:0;left:0;width:50%;height:100%;';
+          snapPreview.classList.remove('hidden');
+        } else if (e.clientX > window.innerWidth - 18) {
+          snapMode = 'right';
+          snapPreview.style.cssText = 'top:0;left:50%;width:50%;height:100%;';
+          snapPreview.classList.remove('hidden');
+        } else if (e.clientY < 42) {
+          snapMode = 'max';
+          snapPreview.style.cssText = 'top:0;left:0;width:100%;height:100%;';
+          snapPreview.classList.remove('hidden');
+        } else {
+          snapMode = null;
+          snapPreview.classList.add('hidden');
+        }
       } else if (resizeState) {
         el.style.width = `${Math.max(280, resizeState.origW + (e.clientX - resizeState.startX))}px`;
         el.style.height = `${Math.max(200, resizeState.origH + (e.clientY - resizeState.startY))}px`;
@@ -194,6 +277,25 @@
     };
 
     const onUp = () => {
+      if (dragState && snapMode) {
+        const layerH = windowLayer.clientHeight;
+        const layerW = windowLayer.clientWidth;
+        if (snapMode === 'left') {
+          el.style.left = '0px';
+          el.style.top = '0px';
+          el.style.width = `${Math.floor(layerW / 2)}px`;
+          el.style.height = `${layerH}px`;
+        } else if (snapMode === 'right') {
+          el.style.left = `${Math.floor(layerW / 2)}px`;
+          el.style.top = '0px';
+          el.style.width = `${Math.floor(layerW / 2)}px`;
+          el.style.height = `${layerH}px`;
+        } else if (snapMode === 'max') {
+          el.classList.add('maximized');
+        }
+      }
+      snapMode = null;
+      snapPreview.classList.add('hidden');
       dragState = null;
       resizeState = null;
     };
@@ -206,7 +308,6 @@
       launchArgs,
       setTitle: (t) => {
         el.querySelector('.title-text').textContent = t;
-        taskBtn.querySelector('span:last-child').textContent = t;
       },
       close: () => closeWindow(winId)
     });
@@ -215,7 +316,7 @@
     return winId;
   }
 
-  // Start menu & context menu
+  // Activities Launcher & Context Menu
   startBtn.onclick = (e) => {
     e.stopPropagation();
     startMenu.classList.toggle('hidden');
@@ -238,9 +339,9 @@
   });
 
   document.getElementById('desktop').addEventListener('contextmenu', (e) => {
-    if (e.target.closest('.os-window') || e.target.closest('.taskbar')) return;
+    if (e.target.closest('.os-window') || e.target.closest('.top-panel') || e.target.closest('.dock')) return;
     e.preventDefault();
-    contextMenu.style.left = `${Math.min(e.clientX, window.innerWidth - 180)}px`;
+    contextMenu.style.left = `${Math.min(e.clientX, window.innerWidth - 190)}px`;
     contextMenu.style.top = `${Math.min(e.clientY, window.innerHeight - 200)}px`;
     contextMenu.classList.remove('hidden');
   });
@@ -266,11 +367,12 @@
     }
   };
 
-  // Clocks & Lock / Boot
+  // Clocks & Lock / Systemd Boot
   function updateClocks() {
     const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    document.getElementById('taskbar-clock').textContent = timeStr;
+    const day = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('taskbar-clock').textContent = `${day}  ${time}`;
     document.getElementById('lock-time').textContent = now.toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
@@ -296,33 +398,34 @@
     document.getElementById('lock-screen').classList.remove('hidden');
   };
 
-  document.getElementById('reboot-btn').onclick = () => {
-    location.reload();
-  };
+  document.getElementById('reboot-btn').onclick = () => location.reload();
 
   function runBoot() {
-    const bar = document.getElementById('boot-progress');
-    const status = document.getElementById('boot-status');
-    const steps = [
-      [25, 'Mounting Virtual Filesystem...'],
-      [55, 'Awakening Stand Window Manager...'],
-      [85, 'Connecting DuckyPad & App Store...'],
-      [100, 'Ready!']
+    const bootEl = document.getElementById('boot-screen');
+    const lines = [
+      '[    0.000000] Linux version 6.8.0-jojo-web (Stand-WebKernel x86_64)',
+      '[  <span class="boot-ok">OK</span>  ] Mounted Virtual FHS Root Filesystem (/bin, /etc, /home, /proc).',
+      '[  <span class="boot-ok">OK</span>  ] Started DuckyPad &amp; Gamepad Input Daemon.',
+      '[  <span class="boot-ok">OK</span>  ] Started GNOME-Style Compositor &amp; Workspace Manager.',
+      '[  <span class="boot-ok">OK</span>  ] Reached target Graphical Interface.'
     ];
     let idx = 0;
     const timer = setInterval(() => {
-      if (idx >= steps.length) {
+      if (idx >= lines.length) {
         clearInterval(timer);
-        document.getElementById('boot-screen').classList.add('hidden');
-        document.getElementById('desktop').classList.remove('hidden');
-        renderAppLaunchers();
-        openApp('terminal');
+        setTimeout(() => {
+          bootEl.classList.add('hidden');
+          document.getElementById('desktop').classList.remove('hidden');
+          renderAppLaunchers();
+          openApp('terminal');
+        }, 220);
         return;
       }
-      bar.style.width = `${steps[idx][0]}%`;
-      status.textContent = steps[idx][1];
+      const div = document.createElement('div');
+      div.innerHTML = lines[idx];
+      bootEl.appendChild(div);
       idx += 1;
-    }, 240);
+    }, 150);
   }
 
   window.JojoOS = {
@@ -333,6 +436,7 @@
     focusWindow,
     closeWindow,
     listWindows,
+    switchWorkspace,
     setTheme: (themeKey, label) => {
       localStorage.removeItem('jojo_os_custom_theme');
       const root = document.documentElement;
@@ -346,9 +450,7 @@
   };
 
   const savedTheme = localStorage.getItem('jojo_os_theme');
-  if (savedTheme) {
-    window.JojoOS.setTheme(savedTheme, savedTheme.replace('-', ' '));
-  }
+  if (savedTheme) window.JojoOS.setTheme(savedTheme, savedTheme);
 
   window.addEventListener('DOMContentLoaded', runBoot);
 })();
